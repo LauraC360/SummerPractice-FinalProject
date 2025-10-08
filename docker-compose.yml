@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:14
+    container_name: postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ecomdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Product Service
+  product-service:
+    build: ./backend/services/product-service
+    container_name: product_service
+    restart: always
+    ports:
+      - "5001:5001"
+    environment:
+      - DATABASE_URL=postgresql+psycopg2://postgres:postgres@postgres:5432/ecomdb
+      - PORT=5001
+    depends_on:
+      - postgres
+
+  # Order Service
+  order-service:
+    build: ./backend/services/order-service
+    container_name: order_service
+    restart: always
+    ports:
+      - "5002:5002"
+    environment:
+      - DATABASE_URL=postgresql+psycopg2://postgres:postgres@postgres:5432/ecomdb
+      - PRODUCT_SERVICE_URL=http://product-service:5001
+      - PORT=5002
+    depends_on:
+      - postgres
+
+  # User Service (Flask)
+  user-service:
+    build: ./backend/services/user-service
+    container_name: user_service
+    restart: always
+    ports:
+      - "5003:5003"
+    environment:
+      - DATABASE_URL=postgresql+psycopg2://postgres:postgres@postgres:5432/ecomdb
+      - PORT=5003
+    depends_on:
+      - postgres
+
+  # Frontend
+  # frontend:
+  #   build: ./frontend
+  #   container_name: frontend
+  #   restart: always
+  #   ports:
+  #     - "3000:80"
+  #   depends_on:
+  #     - product-service
+  #     - order-service
+  #     - user-service
+
+volumes:
+  postgres_data:
