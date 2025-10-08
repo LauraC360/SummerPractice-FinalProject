@@ -1,6 +1,7 @@
 # app.py
 import os, datetime
 from flask import Flask, request, jsonify
+from flask_cors import CORS
 from werkzeug.security import generate_password_hash, check_password_hash
 import jwt
 from extensions import db, attach_metrics, REQUEST_COUNT
@@ -13,6 +14,8 @@ SECRET_KEY = os.getenv("SECRET_KEY", "devsecret")
 PORT = int(os.getenv("PORT", 5003))
 
 app = Flask(__name__)
+CORS(app, resources={r"/*": {"origins": "*"}})
+
 app.config['SQLALCHEMY_DATABASE_URI'] = DB_URL
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db.init_app(app)

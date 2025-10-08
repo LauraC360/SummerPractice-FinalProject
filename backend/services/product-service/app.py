@@ -1,6 +1,7 @@
 # app.py
 import os, time, functools
 from flask import Flask, request, jsonify, abort
+from flask_cors import CORS
 from extensions import db, attach_metrics, REQUEST_COUNT, REQUEST_LATENCY
 from models import Product
 from schemas import ProductCreateSchema, ProductUpdateSchema, ProductOutSchema
@@ -10,10 +11,11 @@ DB_URL = os.getenv("DATABASE_URL", "postgresql+psycopg2://postgres:postgres@post
 PORT = int(os.getenv("PORT", 5001))
 
 app = Flask(__name__)
+CORS(app, resources={r"/*": {"origins": "*"}})
+
 app.config['SQLALCHEMY_DATABASE_URI'] = DB_URL
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db.init_app(app)
-attach_metrics(app)
 
 # helper: metric wrapper
 def instrument(endpoint):

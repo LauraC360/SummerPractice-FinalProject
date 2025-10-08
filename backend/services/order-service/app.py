@@ -1,5 +1,6 @@
 import os, requests
 from flask import Flask, request, jsonify
+from flask_cors import CORS
 from extensions import db, attach_metrics, ORDER_COUNT, REQUEST_COUNT
 from models import Order
 from schemas import OrderCreateSchema
@@ -10,6 +11,8 @@ PRODUCT_SERVICE_URL = os.getenv("PRODUCT_SERVICE_URL", "http://product-service:5
 PORT = int(os.getenv("PORT", 5002))
 
 app = Flask(__name__)
+CORS(app, resources={r"/*": {"origins": "*"}})
+
 app.config['SQLALCHEMY_DATABASE_URI'] = DB_URL
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db.init_app(app)
@@ -30,10 +33,10 @@ def create_order():
     if errors:
         return jsonify({'errors': errors}), 400
 
-    # Validate items by calling product-service
     items = data['items']
     total = 0.0
-    # simple: fetch each product to confirm price/stock
+
+    # Validate and enrich each item
     for it in items:
         pid = it['product_id']
         r = requests.get(f"{PRODUCT_SERVICE_URL}/products/{pid}", timeout=5)
@@ -42,25 +45,25 @@ def create_order():
         p = r.json()
         if p.get('stock', 0) < it['qty']:
             return jsonify({'error': f'product {pid} insufficient stock'}), 400
-        # Use price provided by product service to avoid client tampering
+
+        # ✅ Add extra fields
         it['price'] = p['price']
+        it['image_url'] = p.get('image_url')
+        it['name'] = p.get('name')
+
         total += float(p['price']) * int(it['qty'])
 
-    # OPTIONAL: call product-service to decrement stock (simple approach)
-    # In production you’d want a transactional / idempotent reserve API
+    # Decrease stock for each product
     for it in items:
         pid = it['product_id']
         payload = {'stock_delta': -int(it['qty'])}
-        # expects product service to support PATCH /products/<id>/stock or similar
         try:
             r = requests.patch(f"{PRODUCT_SERVICE_URL}/products/{pid}/stock", json=payload, timeout=5)
-            if r.status_code not in (200,204):
-                # rollback or compensate - omitted for brevity
-                pass
+            if r.status_code not in (200, 204):
+                pass  # handle errors if needed
         except Exception:
             pass
 
-    # order record
     try:
         ord = Order(user_email=data['user_email'], items=items, total=total)
         db.session.add(ord)

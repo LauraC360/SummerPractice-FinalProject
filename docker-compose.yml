@@ -55,17 +55,19 @@ services:
     depends_on:
       - postgres
 
-  # Frontend
-  # frontend:
-  #   build: ./frontend
-  #   container_name: frontend
-  #   restart: always
-  #   ports:
-  #     - "3000:80"
-  #   depends_on:
-  #     - product-service
-  #     - order-service
-  #     - user-service
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "3000:80"        # Expose Nginx port 80 as 3000 on your host
+    environment:
+      - VITE_API_BASE=http://product-service:5001
+      - VITE_ORDER_API=http://order-service:5002
+      - VITE_USER_API=http://user-service:5003
+    depends_on:
+      - product-service
+      - order-service
+      - user-service
 
 volumes:
   postgres_data:
