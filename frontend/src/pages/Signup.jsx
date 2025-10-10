@@ -1,4 +1,3 @@
-// src/pages/Signup.js
 import React, { useState } from "react";
 import { Container, Typography, TextField, Button } from "@mui/material";
 import { useNavigate } from "react-router-dom";
@@ -7,15 +6,16 @@ const Signup = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const USER_API = import.meta.env.VITE_USER_API;
 
   const handleSignup = () => {
-    fetch("http://localhost:5003/signup", {
+    fetch(`${USER_API}/signup`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),
     })
-      .then(res => res.json())
-      .then(data => {
+      .then((res) => res.json())
+      .then((data) => {
         if (data.id) {
           alert("Signup successful!");
           navigate("/login");
@@ -23,18 +23,20 @@ const Signup = () => {
           alert(JSON.stringify(data));
         }
       })
-      .catch(err => console.error(err));
+      .catch((err) => console.error("Signup error:", err));
   };
 
   return (
     <Container>
-      <Typography variant="h4" gutterBottom>Signup</Typography>
+      <Typography variant="h4" gutterBottom>
+        Signup
+      </Typography>
       <TextField
         label="Email"
         fullWidth
         margin="normal"
         value={email}
-        onChange={e => setEmail(e.target.value)}
+        onChange={(e) => setEmail(e.target.value)}
       />
       <TextField
         label="Password"
@@ -42,7 +44,7 @@ const Signup = () => {
         fullWidth
         margin="normal"
         value={password}
-        onChange={e => setPassword(e.target.value)}
+        onChange={(e) => setPassword(e.target.value)}
       />
       <Button variant="contained" color="primary" onClick={handleSignup}>
         Signup

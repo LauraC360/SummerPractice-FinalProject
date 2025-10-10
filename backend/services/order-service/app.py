@@ -6,7 +6,7 @@ from models import Order
 from schemas import OrderCreateSchema
 from sqlalchemy.exc import SQLAlchemyError
 
-DB_URL = os.getenv("DATABASE_URL", "postgresql+psycopg2://postgres:postgres@postgres:5432/ecomdb")
+DB_URL = os.environ["DATABASE_URL"]
 PRODUCT_SERVICE_URL = os.getenv("PRODUCT_SERVICE_URL", "http://product-service:5001")
 PORT = int(os.getenv("PORT", 5002))
 

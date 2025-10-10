@@ -1,5 +1,10 @@
 # ---------- Build stage ----------
-FROM node:22-alpine AS build
+FROM node:22 AS build
+
+# Accept build-time variables
+ARG VITE_API_BASE
+ARG VITE_ORDER_API
+ARG VITE_USER_API
 
 # Set working directory
 WORKDIR /app

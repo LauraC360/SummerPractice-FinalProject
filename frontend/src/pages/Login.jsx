@@ -6,15 +6,16 @@ const Login = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const USER_API = import.meta.env.VITE_USER_API;
 
   const handleLogin = () => {
-    fetch("http://localhost:5003/login", {
+    fetch(`${USER_API}/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),
     })
-      .then(res => res.json())
-      .then(data => {
+      .then((res) => res.json())
+      .then((data) => {
         if (data.token) {
           localStorage.setItem("token", data.token);
           navigate("/profile");
@@ -22,15 +23,32 @@ const Login = () => {
           alert(JSON.stringify(data));
         }
       })
-      .catch(err => console.error(err));
+      .catch((err) => console.error("Login error:", err));
   };
 
   return (
     <Container>
-      <Typography variant="h4" gutterBottom>Login</Typography>
-      <TextField label="Email" fullWidth margin="normal" value={email} onChange={e => setEmail(e.target.value)} />
-      <TextField label="Password" type="password" fullWidth margin="normal" value={password} onChange={e => setPassword(e.target.value)} />
-      <Button variant="contained" color="primary" onClick={handleLogin}>Login</Button>
+      <Typography variant="h4" gutterBottom>
+        Login
+      </Typography>
+      <TextField
+        label="Email"
+        fullWidth
+        margin="normal"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+      <TextField
+        label="Password"
+        type="password"
+        fullWidth
+        margin="normal"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+      />
+      <Button variant="contained" color="primary" onClick={handleLogin}>
+        Login
+      </Button>
     </Container>
   );
 };

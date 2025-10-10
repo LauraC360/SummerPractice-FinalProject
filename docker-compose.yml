@@ -1,20 +1,6 @@
 version: '3.8'
 
 services:
-  # PostgreSQL Database
-  postgres:
-    image: postgres:14
-    container_name: postgres_db
-    restart: always
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: ecomdb
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-
   # Product Service
   product-service:
     build: ./backend/services/product-service
@@ -23,10 +9,14 @@ services:
     ports:
       - "5001:5001"
     environment:
-      - DATABASE_URL=postgresql+psycopg2://postgres:postgres@postgres:5432/ecomdb
+      - DATABASE_URL=postgresql+psycopg2://postgres:Laurica360@database-1.c7ew2me6iz63.eu-north-1.rds.amazonaws.com:5432/postgres
       - PORT=5001
-    depends_on:
-      - postgres
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_S3_BUCKET_NAME=summerpracticeapp-product-images
+      - AWS_REGION=eu-north-1
+        #depends_on:
+        #- postgres
 
   # Order Service
   order-service:
@@ -36,11 +26,15 @@ services:
     ports:
       - "5002:5002"
     environment:
-      - DATABASE_URL=postgresql+psycopg2://postgres:postgres@postgres:5432/ecomdb
+      - DATABASE_URL=postgresql+psycopg2://postgres:Laurica360@database-1.c7ew2me6iz63.eu-north-1.rds.amazonaws.com:5432/postgres
       - PRODUCT_SERVICE_URL=http://product-service:5001
       - PORT=5002
-    depends_on:
-      - postgres
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_S3_BUCKET_NAME=summerpracticeapp-product-images
+      - AWS_REGION=eu-north-1
+      #depends_on:
+      #- postgres
 
   # User Service (Flask)
   user-service:
@@ -50,24 +44,30 @@ services:
     ports:
       - "5003:5003"
     environment:
-      - DATABASE_URL=postgresql+psycopg2://postgres:postgres@postgres:5432/ecomdb
+      - DATABASE_URL=postgresql+psycopg2://postgres:Laurica360@database-1.c7ew2me6iz63.eu-north-1.rds.amazonaws.com:5432/postgres
       - PORT=5003
-    depends_on:
-      - postgres
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_S3_BUCKET_NAME=summerpracticeapp-product-images
+      - AWS_REGION=eu-north-1
+      # depends_on:
+      #- postgres
 
   frontend:
-    build: ./frontend
+    build: 
+      context: ./frontend
+      args:
+      - VITE_API_BASE=http://13.61.105.56:5001
+      - VITE_ORDER_API=http://13.61.105.56:5002
+      - VITE_USER_API=http://13.61.105.56:5003
     container_name: frontend
     ports:
       - "3000:80"        # Expose Nginx port 80 as 3000 on your host
     environment:
-      - VITE_API_BASE=http://product-service:5001
-      - VITE_ORDER_API=http://order-service:5002
-      - VITE_USER_API=http://user-service:5003
+      - VITE_API_BASE=http://13.61.105.56:5001
+      - VITE_ORDER_API=http://13.61.105.56:5002
+      - VITE_USER_API=http://13.61.105.56:5003
     depends_on:
       - product-service
       - order-service
       - user-service
-
-volumes:
-  postgres_data:

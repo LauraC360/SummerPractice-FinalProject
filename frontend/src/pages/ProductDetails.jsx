@@ -1,19 +1,29 @@
-// src/pages/ProductDetails.js
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Container, Typography, Button, TextField, Box, Card, CardMedia } from "@mui/material";
+import {
+  Container,
+  Typography,
+  Button,
+  TextField,
+  Box,
+  Card,
+  CardMedia,
+} from "@mui/material";
 
 const ProductDetails = () => {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
   const [qty, setQty] = useState(1);
 
+  const PRODUCT_API = import.meta.env.VITE_API_BASE;
+  const ORDER_API = import.meta.env.VITE_ORDER_API;
+
   useEffect(() => {
-    fetch(`http://localhost:5001/products/${id}`)
-      .then(res => res.json())
-      .then(data => setProduct(data))
-      .catch(err => console.error(err));
-  }, [id]);
+    fetch(`${PRODUCT_API}/products/${id}`)
+      .then((res) => res.json())
+      .then((data) => setProduct(data))
+      .catch((err) => console.error("Error fetching product:", err));
+  }, [id, PRODUCT_API]);
 
   const handleAddToCart = () => {
     const token = localStorage.getItem("token");
@@ -21,7 +31,8 @@ const ProductDetails = () => {
       alert("Login required");
       return;
     }
-    fetch("http://localhost:5002/orders", {
+
+    fetch(`${ORDER_API}/orders`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -29,9 +40,9 @@ const ProductDetails = () => {
         items: [{ product_id: product.id, qty }],
       }),
     })
-      .then(res => res.json())
-      .then(data => alert(`Order created with ID ${data.id}`))
-      .catch(err => console.error(err));
+      .then((res) => res.json())
+      .then((data) => alert(`Order created with ID ${data.id}`))
+      .catch((err) => console.error("Error creating order:", err));
   };
 
   if (!product) return <Container>Loading...</Container>;
@@ -51,9 +62,15 @@ const ProductDetails = () => {
         </Card>
 
         <Box sx={{ flex: 1, minWidth: 250 }}>
-          <Typography variant="h4" gutterBottom color="purple">{product.name}</Typography>
-          <Typography variant="body1" paragraph>{product.description}</Typography>
-          <Typography variant="h5" sx={{ fontWeight: "bold" }}>${product.price}</Typography>
+          <Typography variant="h4" gutterBottom color="purple">
+            {product.name}
+          </Typography>
+          <Typography variant="body1" paragraph>
+            {product.description}
+          </Typography>
+          <Typography variant="h5" sx={{ fontWeight: "bold" }}>
+            ${product.price}
+          </Typography>
           <TextField
             type="number"
             label="Quantity"

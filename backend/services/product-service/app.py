@@ -1,4 +1,6 @@
 # app.py
+import boto3
+from botocore.exceptions import NoCredentialsError
 import os, time, functools
 from flask import Flask, request, jsonify, abort
 from flask_cors import CORS
@@ -7,7 +9,7 @@ from models import Product
 from schemas import ProductCreateSchema, ProductUpdateSchema, ProductOutSchema
 from sqlalchemy.exc import SQLAlchemyError
 
-DB_URL = os.getenv("DATABASE_URL", "postgresql+psycopg2://postgres:postgres@postgres:5432/ecomdb")
+DB_URL = os.environ["DATABASE_URL"]
 PORT = int(os.getenv("PORT", 5001))
 
 app = Flask(__name__)
@@ -65,7 +67,8 @@ def create_product():
             name=data['name'],
             description=data.get('description'),
             price=float(data['price']),
-            stock=int(data.get('stock', 0))
+            stock=int(data.get('stock', 0)),
+            image_url=data.get('image_url')  # just store the public URL
         )
         db.session.add(p)
         db.session.commit()
@@ -87,6 +90,7 @@ def update_product(product_id):
         if 'description' in data: p.description = data['description']
         if 'price' in data: p.price = float(data['price'])
         if 'stock' in data: p.stock = int(data['stock'])
+        if 'image_url' in data: p.image_url = data['image_url']  # update the URL
         db.session.commit()
         REQUEST_COUNT.labels(method='PUT', endpoint='/products/<id>', http_status='200').inc()
         return jsonify({'id': p.id})

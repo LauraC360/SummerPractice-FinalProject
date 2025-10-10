@@ -9,7 +9,7 @@ from models import User
 from schemas import SignupSchema, LoginSchema
 from sqlalchemy.exc import SQLAlchemyError
 
-DB_URL = os.getenv("DATABASE_URL", "postgresql+psycopg2://postgres:postgres@postgres:5432/ecomdb")
+DB_URL = os.environ["DATABASE_URL"]
 SECRET_KEY = os.getenv("SECRET_KEY", "devsecret")
 PORT = int(os.getenv("PORT", 5003))
 
