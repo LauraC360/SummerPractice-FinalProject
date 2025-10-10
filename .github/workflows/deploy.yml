@@ -18,8 +18,7 @@ jobs:
           mkdir -p ~/.ssh
           echo "$EC2_SSH_KEY" | tr -d '\r' > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          # Skip known_hosts verification temporarily
-          ssh -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST "echo connected"
+          ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST "echo connected"
         env:
           EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
           EC2_HOST: ${{ secrets.EC2_HOST }}
