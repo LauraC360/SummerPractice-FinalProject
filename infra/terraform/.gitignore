@@ -1,0 +1,23 @@
+# Terraform
+*.tfstate
+*.tfstate.*
+crash.log
+.terraform/
+.terraform.lock.hcl
+terraform.tfvars
+*.tfvars.json
+
+# Ansible
+*.retry
+*.log
+*.bak
+__pycache__/
+*.pyc
+
+.env
+*.pem
+*.key
+*.crt
+*.json
+secrets/
+config/secrets.yml
