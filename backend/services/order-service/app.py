@@ -46,7 +46,7 @@ def create_order():
         if p.get('stock', 0) < it['qty']:
             return jsonify({'error': f'product {pid} insufficient stock'}), 400
 
-        # ✅ Add extra fields
+        # Add extra fields
         it['price'] = p['price']
         it['image_url'] = p.get('image_url')
         it['name'] = p.get('name')
@@ -60,7 +60,7 @@ def create_order():
         try:
             r = requests.patch(f"{PRODUCT_SERVICE_URL}/products/{pid}/stock", json=payload, timeout=5)
             if r.status_code not in (200, 204):
-                pass  # handle errors if needed
+                pass
         except Exception:
             pass
 

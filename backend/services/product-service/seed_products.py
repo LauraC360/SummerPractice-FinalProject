@@ -2,7 +2,7 @@
 from app import db, app
 from models import Product
 
-# 20 diverse electronics products
+# 20 electronic products
 products = [
     # Computers
     {"name": "Gaming Laptop", "description": "High-performance gaming laptop", "price": 1499.99, "stock": 15, "image_url": "https://summerpracticeapp-product-images.s3.eu-north-1.amazonaws.com/gaming-laptop.jpg"},
@@ -18,7 +18,7 @@ products = [
     {"name": "Wireless Charger", "description": "Fast wireless charging pad", "price": 39.99, "stock": 60, "image_url": "https://summerpracticeapp-product-images.s3.eu-north-1.amazonaws.com/wireless-charger.jpg"},
     {"name": "Bluetooth Earbuds", "description": "Noise-canceling wireless earbuds", "price": 129.99, "stock": 45, "image_url": "https://summerpracticeapp-product-images.s3.eu-north-1.amazonaws.com/bluetooth-earbuds.jpg"},
 
-    # TVs
+    # TV
     {"name": "Smart TV 55\"", "description": "4K Ultra HD Smart TV", "price": 699.99, "stock": 12, "image_url": "https://summerpracticeapp-product-images.s3.eu-north-1.amazonaws.com/tv-55.jpg"},
     {"name": "OLED TV 65\"", "description": "High-end OLED 4K TV", "price": 1499.99, "stock": 8, "image_url": "https://summerpracticeapp-product-images.s3.eu-north-1.amazonaws.com/tv-65.jpg"},
     {"name": "Streaming Device", "description": "4K streaming media player", "price": 49.99, "stock": 50, "image_url": "https://summerpracticeapp-product-images.s3.eu-north-1.amazonaws.com/streaming-device.jpg"},
@@ -34,7 +34,7 @@ products = [
 ]
 
 with app.app_context():
-    # Optional: clear existing products
+    # Clear existing products
     Product.query.delete()
     db.session.commit()
 

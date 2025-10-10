@@ -19,7 +19,6 @@ app.config['SQLALCHEMY_DATABASE_URI'] = DB_URL
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db.init_app(app)
 
-# helper: metric wrapper
 def instrument(endpoint):
     def decorator(f):
         @functools.wraps(f)
@@ -31,7 +30,6 @@ def instrument(endpoint):
                 return result
             finally:
                 REQUEST_LATENCY.labels(endpoint=endpoint).observe(time.time() - start)
-                # can't reliably get status here in finally; increment in responses where appropriate
         return wrapped
     return decorator
 
