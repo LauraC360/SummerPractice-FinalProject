@@ -8,17 +8,17 @@ This project is a full-stack web application deployed on AWS, featuring:
 - **Database:** PostgreSQL (RDS)
 - **Infrastructure:** EC2, VPC, Security Groups (Terraform + Ansible)
 - **CI/CD:** GitHub Actions for automated build & deploy
-- **Observability:** CloudWatch, Prometheus/Grafana, Jaeger tracing
+- **Observability:** CloudWatch
 
 ## Project Structure
-myapp/
-├─ backend/
-├─ frontend/
-├─ infra/
-│ ├─ terraform/
-│ └─ ansible/
-├─ docker-compose.yml
-└─ .github/workflows/deploy.yml
+myapp/ <br>
+├─ backend/ <br>
+├─ frontend/ <br>
+├─ infra/ <br>
+│ ├─ terraform/ <br>
+│ └─ ansible/ <br>
+├─ docker-compose.yml <br>
+└─ .github/workflows/deploy.yml <br>
 
 ## Setup
 ### 1. Clone
