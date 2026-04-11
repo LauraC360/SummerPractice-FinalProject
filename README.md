@@ -1,4 +1,4 @@
-# SummerPractice-FinalProject
+# Cloud Shop App
 
 ## Overview
 This project is a full-stack web application deployed on AWS, featuring:
